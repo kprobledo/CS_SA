@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cartify</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: #f5f5f5;
+      font-family: Arial, sans-serif;
+    }
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .search-box {
+      width: 45%;
+    }
+    .nav-link {
+      transition: .3s;
+    }
+    .nav-link:hover {
+      opacity: .8;
+    }
+    .cart-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 30px;
+      position: relative;
+    }
+    #cartCount {
+      position: absolute;
+      top: -8px;
+      right: -10px;
+      background: red;
+      color: white;
+      border-radius: 50%;
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+    .card {
+      border: none;
+      border-radius: 22px;
+      box-shadow: 0 4px 15px rgba(0,0,0,.08);
+      transition: .3s;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+    }
+    .cart-panel {
+      position: fixed;
+      right: -420px;
+      top: 0;
+      width: 400px;
+      height: 100%;
+      background: white;
+      padding: 30px;
+      box-shadow: -4px 0 15px rgba(0,0,0,.15);
+      transition: .4s;
+      z-index: 2000;
+      overflow: auto;
+    }
+    .cart-panel.open {
+      right: 0;
+    }
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+    .close-cart {
+      font-size: 35px;
+      background: none;
+      border: none;
+    }
+    #cartItems {
+      padding-left: 0;
+    }
+    #cartItems li {
+      list-style: none;
+      margin-bottom: 15px;
+      padding: 10px;
+      background: #f6f6f6;
+      border-radius: 12px;
+    }
+    .remove-btn {
+      margin-left: 10px;
+    }
+    .product-img {
+      width: 100%;
+      aspect-ratio: 1/1;
+      background: #f3f3f3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+    }
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg bg-dark px-4 py-3">
+    <a class="navbar-brand text-white fw-bold fs-3">Cartify</a>
+
+    <ul class="navbar-nav ms-4">
+      <li class="nav-item">
+        <a href="about.html" class="nav-link text-white fw-semibold">About the Authors</a>
+      </li>
+    </ul>
+
+    <div class="mx-auto search-box">
+      <div class="input-group">
+        <input id="searchInput" type="text" class="form-control" placeholder="Search products..." onkeyup="searchProducts()">
+        <button type="button" class="btn btn-light"><i class="bi bi-search"></i></button>
+      </div>
+    </div>
+
+    <button type="button" class="cart-btn" onclick="toggleCart()">
+      <i class="bi bi-cart3"></i>
+      <span id="cartCount">0</span>
+    </button>
+  </nav>
+
+  <div id="cartPanel" class="cart-panel">
+    <div class="cart-header">
+      <h3>Your Cart</h3>
+      <button type="button" onclick="toggleCart()" class="close-cart">×</button>
+    </div>
+
+    <ul id="cartItems"></ul>
+    <h4 id="total">Total: ₱0</h4>
+
+    <button type="button" onclick="clearCart()" class="btn btn-warning w-100 mb-2">Clear Cart</button>
+
+    <form id="orderForm" action="http://52.74.133.173/cs3/checkout.php" method="POST" onsubmit="return submitForm()">
+      <input name="cust_name" class="form-control mb-2" placeholder="Name" required>
+      <input name="cust_addr" class="form-control mb-2" placeholder="Address" required>
+      <input type="email" name="cust_email" class="form-control mb-2" placeholder="Email" required>
+      <input type="hidden" id="cust_order" name="cust_order">
+      <button type="submit" class="btn btn-success w-100">Checkout</button>
+    </form>
+  </div>
+
+  <div class="container mt-5">
+
+    <h2 class="mb-3">Keyboards</h2>
+    <div class="row">
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcS8mABvcfbCL6mKLyKx1_HV5Kbs0ExmI1_zuwycAdOI9DjHWw9KDs_u8Gh1lwG5TUln2-rSrVB3rg" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Mechanical Keyboard">
+        <h3>Mechanical Keyboard</h3><p>₱2500</p>
+        <button type="button" onclick="addToCart('Mechanical Keyboard',2500)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://m.media-amazon.com/images/I/71+p3Hx03dL._AC_SL1500_.jpg" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="RGB Keyboard">
+        <h3>RGB Keyboard</h3><p>₱3000</p>
+        <button type="button" onclick="addToCart('RGB Keyboard',3000)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTM73_zZz0RShiqUXDdH339K3PBMW2hQFuAHOYPpqsXm8DBp-aQk7QspZCLGjmH3cXQBYByKa5L9w" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Mini Keyboard">
+        <h3>Mini Keyboard</h3><p>₱1800</p>
+        <button type="button" onclick="addToCart('Mini Keyboard',1800)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQsy1yqdrFTSYw10Iw-K2OH1lIcnGg7_mV16A&s" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Wireless Keyboard">
+        <h3>Wireless Keyboard</h3><p>₱2200</p>
+        <button type="button" onclick="addToCart('Wireless Keyboard',2200)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcS9q-M2KwcpONcMkYM7R2etAXs8qUzCy94YXwgr9povNzKNATUQkArIV9YeiqJNQzIVUZ_6ncIc" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Gaming Keyboard">
+        <h3>Gaming Keyboard</h3><p>₱3500</p>
+        <button type="button" onclick="addToCart('Gaming Keyboard',3500)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://www.officewarehouse.com.ph/__resources/_web_data_/products/products/image_gallery/8193_6753.jpg" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Office Keyboard">
+        <h3>Office Keyboard</h3><p>₱1500</p>
+        <button type="button" onclick="addToCart('Office Keyboard',1500)" class="btn btn-dark">Add</button>
+      </div></div>
+
+    </div>
+
+    <h2 class="mb-3 mt-5">Mouse</h2>
+    <div class="row">
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://www.mytrendyphone.eu/images/6D-4-Speed-DPI-RGB-Gaming-Mouse-G5-Black-05042021-01-p.jpg" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Gaming Mouse">
+        <h3>Gaming Mouse</h3><p>₱1200</p>
+        <button type="button" onclick="addToCart('Gaming Mouse',1200)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Wireless Mouse">
+        <h3>Wireless Mouse</h3><p>₱900</p>
+        <button type="button" onclick="addToCart('Wireless Mouse',900)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRemNPcJPibezN-_aj4W1h0u6FKWAut2IfgdQ&s" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Ergonomic Mouse">
+        <h3>Ergonomic Mouse</h3><p>₱1500</p>
+        <button type="button" onclick="addToCart('Ergonomic Mouse',1500)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://easypc.com.ph/cdn/shop/products/Redragon_M719_Invader_RGB_Gaming_Mouse-c_2048x.jpg?v=1699491040" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="RGB Mouse">
+        <h3>RGB Mouse</h3><p>₱1400</p>
+        <button type="button" onclick="addToCart('RGB Mouse',1400)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://cdn.sandberg.world/products/images/lg/631-00_lg.jpg" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Office Mouse">
+        <h3>Office Mouse</h3><p>₱700</p>
+        <button type="button" onclick="addToCart('Office Mouse',700)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://resource.logitech.com/w_544,h_466,ar_7:6,c_pad,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/mice/m330-wireless-silent-mouse/2024-update/gallery/m330-wireless-mouse-black-gallery-05.png" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Silent Mouse">
+        <h3>Silent Mouse</h3><p>₱1100</p>
+        <button type="button" onclick="addToCart('Silent Mouse',1100)" class="btn btn-dark">Add</button>
+      </div></div>
+
+    </div>
+
+    <h2 class="mb-3 mt-5">Headsets</h2>
+    <div class="row">
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://gameone.ph/media/catalog/product/mpiowebpcache/d378a0f20f83637cdb1392af8dc032a2/g/a/gallery-1-pro-x-2-lightspeed-gaming-headset-black.webp" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Headset Pro">
+        <h3>Headset Pro</h3><p>₱3000</p>
+        <button type="button" onclick="addToCart('Headset Pro',3000)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQ4mw66kY_PweAnl4qSkufJ82bccKSxNJzo8586ZaTQPeQwq77H26X46MEcebW6wOmCy5ZWqHrzmA" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Wireless Headset">
+        <h3>Wireless Headset</h3><p>₱2800</p>
+        <button type="button" onclick="addToCart('Wireless Headset',2800)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://easypc.com.ph/cdn/shop/files/ONIKUMA_X32_Wired_Gaming_Headset_RGB_Black-a_2048x.png?v=1710481176" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Gaming Headset">
+        <h3>Gaming Headset</h3><p>₱3500</p>
+        <button type="button" onclick="addToCart('Gaming Headset',3500)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQmL4yg3bdJJh8eKxO63DGjMOWgyBge6SbsD4nL1z6-lo8U6357PZtK7EuVAErE_qiwSJ3fn0cucw" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Bluetooth Headset">
+        <h3>Bluetooth Headset</h3><p>₱2600</p>
+        <button type="button" onclick="addToCart('Bluetooth Headset',2600)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPJ5OX8KUwNERyOxQVRam7c4InFC0HstiTmQ&s" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Studio Headset">
+        <h3>Studio Headset</h3><p>₱4000</p>
+        <button type="button" onclick="addToCart('Studio Headset',4000)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcT_YDoDNOa81N6P0DG0vIY8CT5ovLvSL5THl6LTbufa-WuTQXKdsXlAKhiXUCxshmoQayPOoea9rg" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Budget Headset">
+        <h3>Budget Headset</h3><p>₱1500</p>
+        <button type="button" onclick="addToCart('Budget Headset',1500)" class="btn btn-dark">Add</button>
+      </div></div>
+
+    </div>
+
+    <h2 class="mb-3 mt-5">Accessories</h2>
+    <div class="row">
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://ecommerce.datablitz.com.ph/cdn/shop/products/1602176217_1602175525_flickl_pngweb_51.png?v=1761456931" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Mouse Pad">
+        <h3>Mouse Pad</h3><p>₱300</p>
+        <button type="button" onclick="addToCart('Mouse Pad',300)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRvLQ-XbB56GKChavaSD-Pi-KVJlCN9wHBdA&s" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="USB Hub">
+        <h3>USB Hub</h3><p>₱800</p>
+        <button type="button" onclick="addToCart('USB Hub',800)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiJc_2cyxQJCSByU0AqKn9f01bPjVhHXxnqg&s" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Webcam">
+        <h3>Webcam</h3><p>₱2000</p>
+        <button type="button" onclick="addToCart('Webcam',2000)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://bermorzone.com.ph/wp-content/uploads/2020/03/HyperX-QuadCast-BTZ-PH-2.webp" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Microphone">
+        <h3>Microphone</h3><p>₱1800</p>
+        <button type="button" onclick="addToCart('Microphone',1800)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://media.rs-online.com/image/upload/bo_1.5px_solid_white,b_auto,c_pad,dpr_2,f_auto,h_399,q_auto,w_710/c_pad,h_399,w_710/Y2566938-01?pgw=1" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Laptop Stand">
+        <h3>Laptop Stand</h3><p>₱1200</p>
+        <button type="button" onclick="addToCart('Laptop Stand',1200)" class="btn btn-dark">Add</button>
+      </div></div>
+
+      <div class="col-md-4 product-card"><div class="card p-3 text-center">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzEv3m6q67Jey5sv8hwyTye8CgGhaq5z1elg&s" class="img-fluid mb-3" style="height:150px; object-fit:cover;" alt="Cooling Pad">
+        <h3>Cooling Pad</h3><p>₱900</p>
+        <button type="button" onclick="addToCart('Cooling Pad',900)" class="btn btn-dark">Add</button>
+      </div></div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let cart = [];
+
+    function toggleCart() {
+      document.getElementById("cartPanel").classList.toggle("open");
+    }
+
+    function addToCart(name, price) {
+      cart.push({ prod_name: name, prod_price: price });
+      displayCart();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      displayCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      displayCart();
+    }
+
+    function displayCart() {
+      let list = document.getElementById("cartItems");
+      let total = 0;
+      list.innerHTML = "";
+      cart.forEach((item, index) => {
+        total += item.prod_price;
+        list.innerHTML += `
+          <li>
+            ${item.prod_name} - ₱${item.prod_price}
+            <button onclick="removeItem(${index})" class="btn btn-danger btn-sm remove-btn">Remove</button>
+          </li>
+        `;
+      });
+      document.getElementById("total").innerText = "Total: ₱" + total;
+      document.getElementById("cust_order").value = JSON.stringify(cart);
+      document.getElementById("cartCount").innerText = cart.length;
+    }
+
+    function submitForm() {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return false;
+      }
+      document.getElementById("cust_order").value = JSON.stringify(cart);
+      return true;
+    }
+
+    function searchProducts() {
+      let input = document.getElementById("searchInput").value.toLowerCase();
+      let products = document.querySelectorAll(".product-card");
+      products.forEach(card => {
+        let text = card.innerText.toLowerCase();
+        if (text.includes(input)) {
+          card.style.display = "block";
+        } else {
+          card.style.display = "none";
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
